@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ApexVerse</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+#frame{position:fixed;inset:0;overflow:hidden}   /* clips, so rotating a phone re-measures cleanly */
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#win{--g:0;width:100%;overflow:hidden;background:#fff}
+#view{position:relative;background:#fff;overflow:hidden;outline:0;scrollbar-width:none;overscroll-behavior:contain}
+#view.open{overflow-y:auto}
+#view::-webkit-scrollbar{display:none}
+#pin{position:sticky;top:0;overflow:hidden}
+#cue{z-index:4;position:absolute;left:50%;bottom:26px;width:34px;margin-left:-17px;fill:none;stroke:#fff;stroke-width:4;opacity:0;pointer-events:none}
+#dark{z-index:3;position:absolute;inset:0;background:#000;color:#fff;visibility:hidden}
+#dlogo{position:absolute;fill:#fff}
+#say,#last{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#say h2,#soon{font-size:min(116px,var(--vw)*.094,var(--vh)*.17);line-height:1.08;font-weight:700;letter-spacing:-.035em}
+#say h2 span{display:block;white-space:nowrap;opacity:0}
+#soon{position:relative;white-space:nowrap;letter-spacing:.02em;padding-left:.02em}   /* same size and weight as the tagline */
+#soon::before{content:attr(data-t);position:absolute;inset:0;padding-left:.02em;color:transparent;opacity:var(--g);will-change:opacity;
+  text-shadow:0 0 .07em #fff,0 0 .24em rgba(255,255,255,.8),0 0 .6em rgba(255,255,255,.6),0 0 1.3em rgba(255,255,255,.5)}
+#c,#site,#fly{position:absolute;inset:0;width:100%;height:100%}
+#fly{pointer-events:none;overflow:visible;right:auto;bottom:auto;transform-origin:50% 50%}
+/* placeholder homepage */
+header{position:absolute;left:0;right:0;top:0;height:84px;padding:0 48px 0 110px;display:flex;align-items:center;font-size:16px}
+header b{font-size:20px;white-space:nowrap;font-weight:600;letter-spacing:-.01em}
+#site nav{margin-left:auto;font-weight:600;white-space:nowrap}
+#hero{position:absolute;left:0;right:0;text-align:center}   /* top is set by fit() */
+#hero h1{position:relative;left:-.014em;font-size:min(148px,var(--vw)*.185,var(--vh)*.26);line-height:1;font-weight:700;letter-spacing:-.045em}
+#hero p{margin-top:calc(min(148px,var(--vw)*.185,var(--vh)*.26)*.17);font-size:40px;line-height:1.3;font-weight:600;white-space:nowrap}   /* fit() sizes this to the title */
+#peak{z-index:1;position:absolute;left:50%;overflow:visible}           /* size and place set by fit() */
+/* phones: portrait, or landscape with little height */
+@media (max-width:640px),(max-height:480px){
+  header{height:64px;padding:0 20px 0 66px;font-size:14px}
+  header b{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div id="frame"><div id="stage"><div id="win">
+  <div id="view" tabindex="0" aria-label="apexverse.org page"><div id="pin">
+    <canvas id="c" role="img" aria-label="ApexVerse loading animation"></canvas>
+    <!-- ===== PLACEHOLDER HOMEPAGE: replace the contents of #site ===== -->
+    <div id="site">
+      <svg id="peak" viewBox="0 0 1560 520" aria-hidden="true">
+        <path fill="#fff" d="M-1660 1715L780 22L3220 1715V6000H-1660Z"/>
+        <path d="M-1660 1783L780 90L3220 1783V6000H-1660Z"/>
+        <g fill="none" stroke="#000"><path stroke-width="13" d="M-1660 1750L780 57L3220 1750"/><path stroke-width="6" d="M-1660 1720L780 27L3220 1720"/></g>
+      </svg>
+      <header class="in"><b>ApexVerse</b><nav>COMING SOON</nav></header>
+      <div id="hero"><h1 class="in">ApexVerse</h1><p class="in">New Year New Goal</p></div>
+    </div>
+    <svg id="fly" viewBox="0 0 2048 2048" aria-hidden="true"><path d="M1009.2 575.1L1009.2 859.2L889.4 1064.8L784.4 957.7Z"/><path d="M762.2 997L868.2 1101.9L651.9 1472.9L484.4 1472.9Z"/><path d="M1038.8 575.1L1038.8 859.2L1158.6 1064.8L1263.6 957.7Z"/><path d="M1285.8 997L1179.8 1101.9L1396.1 1472.9L1563.6 1472.9Z"/><path d="M1024 1101.9L1204.2 1228.1L1335.7 1454.9L1024 1238.7L712.3 1454.9L843.8 1228.1Z"/></svg>
+    <svg id="cue" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 5l16 13L36 5"/></svg>
+    <!-- dark mode: revealed through the rising triangle -->
+    <div id="dark">
+      <svg id="dlogo" viewBox="0 0 2048 2048" aria-hidden="true"><path d="M1009.2 575.1L1009.2 859.2L889.4 1064.8L784.4 957.7Z"/><path d="M762.2 997L868.2 1101.9L651.9 1472.9L484.4 1472.9Z"/><path d="M1038.8 575.1L1038.8 859.2L1158.6 1064.8L1263.6 957.7Z"/><path d="M1285.8 997L1179.8 1101.9L1396.1 1472.9L1563.6 1472.9Z"/><path d="M1024 1101.9L1204.2 1228.1L1335.7 1454.9L1024 1238.7L712.3 1454.9L843.8 1228.1Z"/></svg>
+      <header><b>ApexVerse</b></header>
+      <div id="say"><h2><span>Same old mistakes?</span> <span>Not this year.</span></h2></div>
+      <div id="last"><p id="soon" data-t="COMING SOON">COMING SOON</p></div>
+    </div>
+  </div><div id="run"></div>
+  </div>
+</div></div></div>
+<script>
+/* Every frame is a pure function of time, so playback, scrubbing and video
+   export all match. Coordinates are the logo SVG's own 2048 x 2048 space.
+   */
+const DURATION = 9;
+const IGNITE = 1.5, BOOST = 3.55, JUMP = 4.85, CUT = 5.75, LOCK = 6.95;
+
+/* ---------- logo geometry, straight from apexverse-monologo.svg ---------- */
+const UPPER = [[1038.8,575.1],[1038.8,859.2],[1158.6,1064.8],[1263.6,957.7]];
+const LOWER = [[1285.8,997],[1179.8,1101.9],[1396.1,1472.9],[1563.6,1472.9]];
+const CORE  = [[1024,1101.9],[1204.2,1228.1],[1335.7,1454.9],[1024,1238.7],[712.3,1454.9],[843.8,1228.1]];
+const CX = 1024;
+const pivot = p => p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);
+const UP = pivot(UPPER), LP = pivot(LOWER);
+
+/* ---------- easing and keyframes ---------- */
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const E = {
+  lin:x=>x,
+  io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+  out:x=>1-Math.pow(1-x,4),
+  in:x=>x*x*x,
+  back:x=>1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2),
+};
+function track(keys){           // [time, value, easing INTO this key]
+  return t=>{
+    if(t<=keys[0][0]) return keys[0][1];
+    for(let i=1;i<keys.length;i++) if(t<keys[i][0]){
+      const [t0,v0]=keys[i-1],[t1,v1,e]=keys[i];
+      return v0+(v1-v0)*E[e||'io']((t-t0)/(t1-t0));
+    }
+    return keys[keys.length-1][1];
+  };
+}
+const hash = n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const wob = (t,s)=>Math.sin(t*61+s)*.5+Math.sin(t*97+s*2.3)*.3+Math.sin(t*153+s*4.1)*.2;
+
+/* ---------- choreography ---------- */
+const T = {
+  // side bars: slide out, open wider for the boost, then lock home
+  upX: track([[1.55,0],[2.3,74,'back'],[3.1,74],[3.65,190,'back'],[6.1,190],[LOCK,0,'in']]),
+  upY: track([[1.55,0],[2.3,-26,'back'],[3.1,-26],[3.65,-58,'back'],[6.1,-58],[LOCK,0,'in']]),
+  loX: track([[1.65,0],[2.45,122,'back'],[3.15,122],[3.75,290,'back'],[6.15,290],[LOCK,0,'in']]),
+  loY: track([[1.65,0],[2.45,26,'back'],[3.15,26],[3.75,72,'back'],[6.15,72],[LOCK,0,'in']]),
+  loR: track([[1.65,0],[2.45,-3,'back'],[3.15,-3],[3.75,-9,'back'],[6.15,-9],[LOCK,0,'in']]),
+  // chevron: dips to load up, kicks, then surges forward between the wings
+  core: track([[.85,0],[1.45,34,'io'],[1.75,-34,'out'],[3.0,-20],[3.5,34,'io'],[4.0,-268,'out'],[5.6,-236],[6.4,0,'io']]),
+  thrust: track([[1.44,0],[1.62,.62,'out'],[2.1,.36],[3.1,.42],[3.5,.16],[3.68,1.12,'out'],[4.2,1],[CUT-.15,1],[6.25,0,'io']]),
+  speed: track([[IGNITE,0],[2.4,.2],[3.45,.26],[4.15,1,'out'],[JUMP,1.1],[5.35,1.7,'in'],[5.6,1.5],[LOCK-.1,0,'out']]),
+  zoom: track([[.85,1],[1.45,1.035],[2.3,.96,'out'],[3.5,1],[4.1,.84,'out'],[CUT,.88],[LOCK,1,'io'],[LOCK+.1,.972,'out'],[LOCK+.6,1]]),
+  camY: track([[3.5,0],[4.1,110,'out'],[CUT,70],[LOCK,0,'io']]),
+  shake: track([[1.0,0],[1.45,3],[1.56,14,'out'],[2.2,2],[3.5,3],[3.68,20,'out'],[4.5,7],[JUMP,9],[5.25,24,'in'],[5.6,8],[6.2,0]]),
+};
+// distance travelled = integral of speed, so the star field never jumps
+const DT=1/240, DIST=[0];
+for(let i=1;i<=DURATION/DT+2;i++) DIST[i]=DIST[i-1]+T.speed(i*DT)*DT*9000;
+const dist=t=>{const f=clamp(t,0,DURATION)/DT,i=Math.floor(f);return DIST[i]+(DIST[i+1]-DIST[i])*(f-i)};
+
+/* ---------- drawing ---------- */
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+let W=0,H=0;
+function poly(p){g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
+const mirror=fn=>{fn();g.save();g.translate(2*CX,0);g.scale(-1,1);fn();g.restore()};
+function placed(pv,x,y,r,fn){g.save();g.translate(pv[0]+x,pv[1]+y);g.rotate(r*Math.PI/180);g.translate(-pv[0],-pv[1]);fn();g.restore()}
+
+function ship(t,color,alpha=1){
+  g.fillStyle=color; g.globalAlpha=alpha;
+  mirror(()=>{
+    placed(UP,T.upX(t),T.upY(t),0,()=>{poly(UPPER);g.fill()});
+    placed(LP,T.loX(t),T.loY(t),T.loR(t),()=>{poly(LOWER);g.fill()});
+  });
+  g.save();g.translate(0,T.core(t));poly(CORE);g.fill();g.restore();
+  g.globalAlpha=1;
+}
+
+function camera(t){
+  const s=Math.min(W,H)/2048*T.zoom(t), k=T.shake(t);
+  g.translate(W/2,H/2);g.scale(s,s);
+  g.translate(-CX+wob(t,1)*k,-1024-T.camY(t)+wob(t,9)*k);
+  return s;
+}
+
+function stars(t,s,ink='255,255,255',gain=1){
+  const v=T.speed(t), d=dist(t);
+  const hw=W/s/2+80, hh=H/s/2+80, cy=1024+T.camY(t);
+  const n=Math.round(clamp(hw/1900,.45,1.3)*300), fade=clamp((t-IGNITE)/.5);
+  g.lineCap='butt';
+  for(let i=0;i<n;i++){
+    const z=.12+.88*Math.pow(hash(i+.3),2.2);          // depth: 1 is nearest
+    const len=5+v*z*820, span=2*hh+len;
+    const x=CX-hw+hash(i*3.7)*2*hw;
+    const y=cy-hh-len+((hash(i*9.1)*span+d*z)%span);
+    const w=1.6+z*4.2, a=(.2+.6*z)*fade*(1+.25*Math.min(v,1))*gain;
+    const gr=g.createLinearGradient(0,y,0,y+len);       // bright head, tail fading behind
+    gr.addColorStop(0,`rgba(${ink},0)`);
+    gr.addColorStop(1,`rgba(${ink},${a})`);
+    g.fillStyle= v<.02 ? `rgba(${ink},${a})` : gr;
+    g.fillRect(x-w/2,y,w,len);
+  }
+}
+
+// one tapered plume; `top` is its upper edge, left to right
+function plume(top,tipX,len,a){
+  const y0=Math.min(...top.map(p=>p[1])), yb=top[0][1];
+  const gr=g.createLinearGradient(0,y0,0,yb+len);
+  gr.addColorStop(0,`rgba(255,255,255,${a})`);
+  gr.addColorStop(.3,`rgba(255,255,255,${a*.55})`);
+  gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;
+  const L=top[0],R=top[top.length-1];
+  g.beginPath();g.moveTo(L[0],L[1]);
+  for(const p of top.slice(1)) g.lineTo(p[0],p[1]);
+  g.quadraticCurveTo(R[0]+(tipX-R[0])*.35,yb+len*.35,tipX,yb+len);
+  g.quadraticCurveTo(L[0]+(tipX-L[0])*.35,yb+len*.35,L[0],L[1]);
+  g.fill();
+}
+
+function exhaust(t){
+  const th=T.thrust(t); if(th<=.002) return;
+  const oy=T.core(t), fl=1+.09*wob(t,3), on=clamp(th*3);
+  g.save();g.globalCompositeOperation='lighter';
+  // soft light around the engine
+  const R=(300+520*th)*fl, gy=1330+oy;
+  const gr=g.createRadialGradient(CX,gy,0,CX,gy,R);
+  gr.addColorStop(0,`rgba(255,255,255,${.34*clamp(th)})`);
+  gr.addColorStop(.35,`rgba(255,255,255,${.12*clamp(th)})`);
+  gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(CX-R,gy-R,2*R,2*R);
+  // the plume fills the chevron's notch, one logo gutter below it (slope .694)
+  const L=1500*th*fl;
+  for(const [hw,k,a] of [[236,1,.16],[180,.86,.24],[118,.7,.42],[62,.52,1]]){
+    const y=1280+oy, b=y+hw*.694;
+    plume([[CX-hw,b],[CX,y],[CX+hw,b]],CX+wob(t,hw)*8,L*k,a*on);
+  }
+  // chevron shock pulses running down the wake
+  const cad=.17;
+  for(let k=Math.floor(t/cad),j=0;j<6;j++,k--){
+    const born=k*cad, age=(t-born)/(cad*6), p=T.thrust(born);
+    if(born<IGNITE+.05||p<.25) continue;
+    const yy=1330+oy+age*(300+1050*p), sc=.46*(1-age*.5), hw=312*sc, h=216*sc;
+    g.strokeStyle=`rgba(255,255,255,${.75*(1-age)*clamp(p)*clamp(age*8)})`;
+    g.lineWidth=15*(1-age)+2;
+    g.beginPath();g.moveTo(CX-hw,yy+h);g.lineTo(CX,yy);g.lineTo(CX+hw,yy+h);g.stroke();
+  }
+  // the flat feet of the lower bars fire as side thrusters once they open
+  const side=clamp(T.loX(t)/200)*th;
+  if(side>.02) mirror(()=>placed(LP,T.loX(t),T.loY(t),T.loR(t),()=>{
+    const c=1479.8, y=1502, l=720*side*(1+.14*wob(t,17));
+    plume([[c-74,y],[c+74,y]],c,l,.26*on);
+    plume([[c-36,y],[c+36,y]],c,l*.66,.75*on);
+  }));
+  g.restore();
+}
+
+function dark(t){
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.save();const s=camera(t);
+  stars(t,s);
+  g.translate(0,-leap(t,s));
+  exhaust(t);
+  // speed echoes trailing behind the hull
+  const v=T.speed(t), e=clamp((v-.3)/.7);
+  if(e>0) for(let i=5;i>=1;i--){g.save();g.translate(0,i*34*e);ship(t-i*.012,'#fff',.075*e*(1-i/7));g.restore()}
+  // black keyline keeps the logo's gutters readable over the glow
+  g.strokeStyle='#000';g.lineWidth=22;g.lineJoin='miter';
+  mirror(()=>{
+    placed(UP,T.upX(t),T.upY(t),0,()=>{poly(UPPER);g.stroke()});
+    placed(LP,T.loX(t),T.loY(t),T.loR(t),()=>{poly(LOWER);g.stroke()});
+  });
+  g.save();g.translate(0,T.core(t));poly(CORE);g.stroke();g.restore();
+  ship(t,'#fff');
+  g.restore();
+  // brief flash on the second-stage kick
+  const f=t>BOOST?Math.exp(-(t-BOOST)*11)*.35:0;
+  if(f>.004){g.fillStyle=`rgba(255,255,255,${f})`;g.fillRect(0,0,W,H)}
+}
+/* ---------- space -> screen: the ship's own launch is the wipe ---------- */
+const halfH=s=>H/s/2, halfW=s=>W/s/2, SLOPE=.694;   // SLOPE = the chevron's notch angle
+// how far the ship has shot forward; far enough that the angled edge clears the corners
+function leap(t,s){
+  const sink=-90*E.io(clamp((t-(JUMP-.3))/.3))*(1-clamp((t-JUMP)/.12));
+  return sink+(halfH(s)+halfW(s)*SLOPE+900)*E.in(clamp((t-JUMP)/.62));
+}
+// the logo flies onto the white screen from below and brakes to centre
+const arrive=(t,s)=>(halfH(s)+1100)*(1-E.out(clamp((t-5.42)/1.05)));
+
+function light(t){
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.save();const s=camera(t);
+  if(t>JUMP){
+    const k=clamp((LOCK-.1-t)/.9);
+    if(k>0) stars(t,s,'0,0,0',.6*k);
+    const e=clamp(1-(t-5.42)/.75);
+    g.translate(0,arrive(t,s));
+    if(e>0) for(let i=6;i>=1;i--){g.save();g.translate(0,i*46*e);ship(t,'#000',.11*e*(1-i/7));g.restore()}
+  }
+  ship(t,'#000');g.restore();
+}
+function chevronPath(y,hw,bottom){
+  g.beginPath();g.moveTo(CX-hw,y+hw*SLOPE);g.lineTo(CX,y);g.lineTo(CX+hw,y+hw*SLOPE);
+  g.lineTo(CX+hw,bottom);g.lineTo(CX-hw,bottom);g.closePath();
+}
+// white screen rises in the ship's wake with an edge shaped like the chevron
+function wake(t){
+  g.save();const s=camera(t), hw=halfW(s)+200, hh=halfH(s);
+  const gap=230+(2*hh+300)*(1-E.io(clamp((t-JUMP+.05)/.4)));
+  const y=1300+T.core(t)-leap(t,s)+gap, bottom=y+hw*SLOPE+4*hh+4000;
+  g.globalCompositeOperation='lighter';
+  for(const [d,a] of [[260,.10],[150,.16],[64,.3]]){chevronPath(y-d,hw,bottom);g.fillStyle=`rgba(255,255,255,${a})`;g.fill()}
+  g.globalCompositeOperation='source-over';
+  chevronPath(y,hw,bottom);g.clip();
+  g.setTransform(1,0,0,1,0,0);light(t);
+  camera(t);g.strokeStyle='#000';
+  for(const [d,w] of [[110,46],[210,26],[292,12]]){
+    g.lineWidth=w;g.beginPath();g.moveTo(CX-hw,y+d+hw*SLOPE);g.lineTo(CX,y+d);g.lineTo(CX+hw,y+d+hw*SLOPE);g.stroke();
+  }
+  g.restore();
+}
+function ignition(p){            // circular blast that flips white to black
+  const y=H/2+276*Math.min(W,H)/2048;
+  g.beginPath();g.arc(W/2,y,Math.hypot(W/2,Math.max(y,H-y))*1.02*p,0,7);g.clip();
+}
+function render(t){
+  g.setTransform(1,0,0,1,0,0);
+  const a=clamp((t-IGNITE)/.55);
+  if(a<=0||t>=JUMP+.75) light(t);
+  else if(a<1){light(t);g.save();ignition(E.io(a));dark(t);g.restore()}
+  else{dark(t);if(t>JUMP-.05) wake(t)}
+}
+
+</script>
+<script>
+/* Browser story around the loader. seek(t) draws any moment. */
+(()=>{
+const $=id=>document.getElementById(id);
+const LOAD=0, HAND=LOAD+7.75, END=HAND+3.6;   // loader plays at normal speed from LOAD
+const p=(t,a,b)=>clamp((t-a)/(b-a)), DW=1560, DH=877.5;
+// layout, all set by fit(): page size, logo box, nav-logo target, peak travel
+let VW=DW, VH=822, FLY=822, NAV={x:74,y:42,s:82}, RISE=560, TOP=0, PS=1, RUN=1000;
+const SETTLE=HAND+1.6;          // from here the page can be scrolled
+let Q=0, R=0;                   // 1st scroll: light to dark. 2nd scroll: tagline to COMING SOON
+const LEG1=1.3, LEG2=1.15;      // length of each scroll, in page heights
+const split=s=>{const x=s*(LEG1+LEG2);Q=clamp(x/LEG1);R=clamp((x-LEG1)/LEG2)};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let CUE=true;
+const says=[...document.querySelectorAll('#say span')];
+const ins=[...document.querySelectorAll('#site .in')];
+
+function seek(t){
+  const l=t-LOAD;
+  // the loader itself
+  const loading=t>=LOAD&&t<HAND;
+  cv.style.visibility=loading?'visible':'hidden';
+  if(loading) render(l);
+  // hand-off: the finished logo becomes the site's nav logo
+  const h=E.io(p(t,HAND,HAND+.75)), f=$('fly');
+  f.style.visibility=t>=HAND?'visible':'hidden';
+  f.style.transform=`translate(${(NAV.x-VW/2)*h}px,${(NAV.y-VH/2)*h}px) scale(${1+(NAV.s/FLY-1)*h})`;
+  $('site').style.visibility=t>=HAND?'visible':'hidden';
+  const enter=(1-E.out(p(t,HAND+.3,HAND+1.3)))*RISE;
+  // scroll: triangle climbs until its slopes clear the top corners
+  const lift=p(Q,0,.66), y=enter-lift*(TOP+90*PS+VW/2*.694+20), a0=TOP+90*PS+y, x1=VW/2+40;
+  $('peak').style.transform=`translate(-50%,${y}px)`;
+  $('hero').style.transform=`translateY(${-lift*VH*.12}px)`;
+  const dk=$('dark').style;
+  dk.visibility=t>=HAND&&Q>0?'visible':'hidden';
+  dk.clipPath=`polygon(${VW/2}px ${a0}px,${VW/2+x1}px ${a0+x1*.694}px,${VW/2+x1}px ${VH+4000}px,${VW/2-x1}px ${VH+4000}px,${VW/2-x1}px ${a0+x1*.694}px)`;
+  says.forEach((el,i)=>{const e=E.out(p(Q,[.32,.48][i],[.62,.78][i]));el.style.opacity=e;el.style.transform=`translateY(${(1-e)*VH*.16}px)`});
+
+  // second scroll: tagline leaves upward, COMING SOON takes its place and lights up
+  const m=E.io(p(R,0,.8));
+  $('say').style.transform=`translateY(${-m*VH*.8}px)`;$('say').style.opacity=1-p(m,.15,.6);
+  $('last').style.transform=`translateY(${(1-m)*VH*.8}px)`;$('last').style.visibility=R>0?'inherit':'hidden';
+  const lit=E.io(p(R,.55,.95));
+  $('soon').style.color=`rgba(255,255,255,${.22+.78*lit})`;
+  $('win').style.setProperty('--g',lit*(calm?.85:.76+.24*Math.sin(t*2.8)));
+  // small chevron hints that there is more below
+  $('cue').style.opacity=Math.max(CUE?p(t,SETTLE,SETTLE+.5)*(1-p(Q,.01,.1)):0,p(Q,.85,1)*(1-p(R,.02,.15)));
+  $('cue').style.transform=`translateY(${calm?0:Math.sin(t*3.6)*5}px)`;
+  ins.forEach((el,i)=>{const e=E.out(p(t,HAND+.5+i*.12,HAND+1.2+i*.12));el.style.opacity=e;if(i)el.style.transform=`translateY(${(1-e)*36}px)`});
+}
+function fit(){
+  // real pixels up to the design size; larger screens scale the whole window up
+  const iw=$('frame').clientWidth, ih=$('frame').clientHeight;
+  const k=Math.max(1,Math.min(iw/DW,ih/DH)), f=$('fly').style;
+  VW=iw/k;VH=ih/k;FLY=Math.min(VW,VH);
+  const small=matchMedia('(max-width:640px),(max-height:480px)').matches, head=small?64:84;
+  NAV=small?{x:40,y:32,s:66}:{x:74,y:42,s:82};
+  const S=$('stage').style;
+  S.width=VW+'px';S.transform=`scale(${k})`;
+  S.setProperty('--vw',VW+'px');S.setProperty('--vh',VH+'px');
+  $('view').style.height=$('pin').style.height=VH+'px';
+  RUN=VH*(LEG1+LEG2);$('run').style.height=RUN+'px';
+  const dl=$('dlogo').style;dl.width=dl.height=NAV.s+'px';dl.left=NAV.x-NAV.s/2+'px';dl.top=NAV.y-NAV.s/2+'px';
+  f.width=f.height=FLY+'px';f.left=(VW-FLY)/2+'px';f.top=(VH-FLY)/2+'px';
+  // tagline is as wide as the "e" to "r" stretch of ApexVerse, in any font
+  const wide=(el,a,b)=>{const q=document.createRange();q.setStart(el.firstChild,a);q.setEnd(el.firstChild,b);return q.getBoundingClientRect().width};
+  const h1=document.querySelector('#hero h1'), tag=document.querySelector('#hero p');
+  tag.style.fontSize='40px';
+  tag.style.fontSize=40*wide(h1,2,7)/wide(tag,0,tag.textContent.length)+'px';
+  // headline sits between header and peak; the peak never touches the text
+  const hh=$('hero').offsetHeight, apex=Math.max(VH*.525,head+hh+(small?26:46));
+  $('hero').style.top=head+Math.max(0,apex-head-hh)*(VW<VH?.45:.27)+'px';
+  // peak keeps its angle and always reaches both sides and the bottom
+  const pk=$('peak').style, ps=clamp(VW/DW,.55,2);
+  pk.width=DW*ps+'px';pk.height=520*ps+'px';pk.top=apex-27*ps+'px';
+  RISE=VH-apex+60;TOP=apex-27*ps;PS=ps;CUE=apex+63*ps<VH-90;
+  const d=k*Math.min(devicePixelRatio||1,2);
+  W=cv.width=Math.round(VW*d);H=cv.height=Math.round(VH*d);
+}
+fit();window.seek=seek;window.END=END;
+window.film=t=>{Q=E.io(p(t,HAND+2.7,HAND+5.5));R=E.io(p(t,HAND+7.2,HAND+9.4));seek(t)};
+window.scrub=q=>{Q=clamp(q);R=clamp(q-1);seek(HAND+3.6)};
+if(location.hash.includes('export')){addEventListener('resize',fit);seek(0);return}
+let t=calm?SETTLE+1:0,prev=0,S=0;
+const view=$('view');
+const goal=()=>clamp(view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight));
+addEventListener('resize',()=>{const q=goal();fit();view.scrollTop=q*RUN;seek(t)});
+
+seek(t);
+requestAnimationFrame(function loop(n){
+  const dt=Math.min((n-(prev||n))/1000,.1);prev=n;t+=dt;
+  if(t>=SETTLE&&!view.classList.contains('open')){view.classList.add('open');view.focus({preventScroll:true})}
+  const g=goal();                                   // glide toward the scroll position
+  S=calm||Math.abs(g-S)<.0003?g:S+(g-S)*(1-Math.exp(-dt*11));split(S);
+  seek(t);
+  requestAnimationFrame(loop);
+});
+})();
+</script>
+</body>
+</html>
